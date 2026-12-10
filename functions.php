@@ -1062,9 +1062,6 @@ function sputnik_crm_service_map() {
  * печатаются, а с ними не подключается и загрузчик CRM.
  * Пока настройки ни разу не сохраняли, ACF отдаёт default_value поля — запись включена.
  *
- * Администраторы видят онлайн-запись всегда, даже в режиме «Телефон», —
- * чтобы проверять форму на живом сайте, пока посетителям показан звонок.
- *
  * @return bool
  */
 function sputnik_crm_booking_enabled() {
@@ -1072,7 +1069,7 @@ function sputnik_crm_booking_enabled() {
 		return true;
 	}
 
-	$enabled = (bool) get_field( 'online_booking_enabled', 'option' ) || current_user_can( 'manage_options' );
+	$enabled = (bool) get_field( 'online_booking_enabled', 'option' );
 
 	return (bool) apply_filters( 'sputnik_crm_booking_enabled', $enabled );
 }
