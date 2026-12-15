@@ -89,5 +89,30 @@
       padding-left: 0;
       grid-column: 2;
     }
+
+    // Форматированный текст из WYSIWYG
+    p,
+    ul,
+    ol {
+      margin: 0 0 0.5rem;
+    }
+
+    ul,
+    ol {
+      padding-left: 1.25rem;
+    }
+
+    > :last-child {
+      margin-bottom: 0;
+    }
+
+    a {
+      color: #FF4D4D;
+      text-decoration: underline;
+
+      &:hover {
+        text-decoration: none;
+      }
+    }
   }
 }

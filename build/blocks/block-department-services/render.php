@@ -44,7 +44,7 @@ $services = get_field( 'services' );
 
                             <div class="dept-services__item-body">
                                 <?php if ( $description ) : ?>
-                                    <p class="dept-services__item-desc"><?php echo esc_html( $description ); ?></p>
+                                    <div class="dept-services__item-desc"><?php echo wp_kses_post( $description ); ?></div>
                                 <?php endif; ?>
                             </div>
                         </div>

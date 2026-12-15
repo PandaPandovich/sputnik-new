@@ -17,7 +17,7 @@ $steps = get_field('steps');
                         <div class="diagnostics__step">
                             <span class="diagnostics__step-num"><?php echo $i + 1; ?></span>
                             <h4 class="diagnostics__step-title"><?php echo esc_html($step['step_title']); ?></h4>
-                            <p class="diagnostics__step-text"><?php echo esc_html($step['step_text']); ?></p>
+                            <div class="diagnostics__step-text"><?php echo wp_kses_post($step['step_text']); ?></div>
                         </div>
                     <?php endforeach; ?>
                 </div>
