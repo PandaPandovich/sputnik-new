@@ -509,6 +509,27 @@ function sputnik_plus_doctor_block_template() {
 add_action( 'init', 'sputnik_plus_doctor_block_template', 100 );
 
 /**
+ * Страницы врачей перенесены из «Страниц» в тип «Врач»:
+ * старый адрес /<slug>/ отдаёт 301 на /doctor/<slug>/.
+ */
+add_action( 'template_redirect', function () {
+	if ( ! is_404() ) {
+		return;
+	}
+
+	$path = trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'], PHP_URL_PATH ), '/' );
+	if ( '' === $path || false !== strpos( $path, '/' ) ) {
+		return;
+	}
+
+	$doctor = get_page_by_path( sanitize_title( $path ), OBJECT, 'doctor' );
+	if ( $doctor && 'publish' === $doctor->post_status ) {
+		wp_safe_redirect( get_permalink( $doctor ), 301 );
+		exit;
+	}
+}, 5 );
+
+/**
  * Динамическое заполнение поля «Врачи» в блоке врача отделения.
  * Берёт список сотрудников из ACF options (Настройки темы → Команда).
  */
