@@ -490,6 +490,25 @@ function sputnik_plus_branch_block_template() {
 add_action( 'init', 'sputnik_plus_branch_block_template', 100 );
 
 /**
+ * Шаблон блоков для типа записи «Врач» (doctor).
+ * Архивной страницы у врачей нет — только отдельные страницы /doctor/<slug>/.
+ */
+function sputnik_plus_doctor_block_template() {
+	$post_type_object = get_post_type_object( 'doctor' );
+	if ( ! $post_type_object ) {
+		return;
+	}
+
+	$post_type_object->template = [
+		[ 'sputnik/doctor-profile', [] ],
+		[ 'sputnik/reviews', [] ],
+		[ 'sputnik/clinics', [] ],
+		[ 'sputnik/banner', [] ],
+	];
+}
+add_action( 'init', 'sputnik_plus_doctor_block_template', 100 );
+
+/**
  * Динамическое заполнение поля «Врачи» в блоке врача отделения.
  * Берёт список сотрудников из ACF options (Настройки темы → Команда).
  */
