@@ -586,6 +586,25 @@ function sputnik_plus_team_member_choices() {
 }
 
 /**
+ * Кнопка «Страница врача» для модального окна сотрудника (поле page_link).
+ *
+ * @param array $member Строка репитера team_members.
+ * @return array|null [url, title, target] либо null, если ссылка не задана.
+ */
+function sputnik_plus_team_member_page_link( $member ) {
+	$link = $member['page_link'] ?? null;
+	if ( ! is_array( $link ) || empty( $link['url'] ) ) {
+		return null;
+	}
+
+	return [
+		'url'    => esc_url_raw( $link['url'] ),
+		'title'  => ! empty( $link['title'] ) ? $link['title'] : 'Подробнее о враче',
+		'target' => '_blank' === ( $link['target'] ?? '' ) ? '_blank' : '',
+	];
+}
+
+/**
  * Данные сотрудника из «Настройки темы → Команда» по ФИО.
  *
  * @param string $name ФИО, сохранённое в поле блока.

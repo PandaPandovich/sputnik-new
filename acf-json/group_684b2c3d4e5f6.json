@@ -146,6 +146,23 @@
                     "new_lines": "br",
                     "allow_in_bindings": 0,
                     "placeholder": ""
+                },
+                {
+                    "key": "field_684b2c3d4e012",
+                    "label": "Страница врача",
+                    "name": "page_link",
+                    "aria-label": "",
+                    "type": "link",
+                    "instructions": "Кнопка в модальном окне врача. Текст кнопки — из поля «Текст ссылки», по умолчанию «Подробнее о враче». Пусто — кнопки нет.",
+                    "required": 0,
+                    "conditional_logic": 0,
+                    "wrapper": {
+                        "width": "",
+                        "class": "",
+                        "id": ""
+                    },
+                    "return_format": "array",
+                    "allow_in_bindings": 0
                 }
             ]
         }
@@ -171,5 +188,5 @@
     "display_title": "",
     "allow_ai_access": 1,
     "ai_description": "",
-    "modified": 1780000000
+    "modified": 1797939968
 }

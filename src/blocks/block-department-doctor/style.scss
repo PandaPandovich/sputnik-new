@@ -421,6 +421,12 @@
     margin: 0;
   }
 
+  /* Кнопка «Страница врача» */
+  &__page-link {
+    @include button;
+    margin-top: 0.5rem;
+  }
+
   &__list {
     display: flex;
     flex-direction: column;

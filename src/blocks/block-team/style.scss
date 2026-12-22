@@ -1,3 +1,4 @@
+@use '../../scss/ui/button.scss' as *;
 @use '../../scss/mixins/vars' as *;
 
 .team {
@@ -333,6 +334,12 @@
     line-height: 165%;
     color: #4A5568;
     margin: 0;
+  }
+
+  /* Кнопка «Страница врача» */
+  &__page-link {
+    @include button;
+    margin-top: 0.5rem;
   }
 
   /* Списки опыта */

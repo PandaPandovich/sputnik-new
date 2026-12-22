@@ -110,6 +110,8 @@ if ( $doctor_ids ) {
                             </div>
                             <p class="team-modal__text" id="deptModalEduText"></p>
                         </div>
+
+                        <a class="team-modal__page-link" id="deptModalPageLink" href="#"></a>
                     </div>
                 </div>
             </div>
@@ -128,6 +130,7 @@ if ( $doctor_ids ) {
                 'photo'    => $photo_url,
                 'tag'      => $m['tag'] ?? '',
                 'edu_text' => $m['description'] ?? '',
+                'page'     => sputnik_plus_team_member_page_link( $m ),
             ];
         }, $doctors );
         ?>

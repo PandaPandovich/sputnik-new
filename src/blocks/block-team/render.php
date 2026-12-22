@@ -62,6 +62,8 @@ if (empty($members)) return;
                         </div>
                         <p class="team-modal__text" id="modalEduText"></p>
                     </div>
+
+                    <a class="team-modal__page-link" id="modalPageLink" href="#"></a>
                 </div>
             </div>
         </div>
@@ -80,6 +82,7 @@ if (empty($members)) return;
             'photo'    => $photo_url,
             'tag'      => $m['tag'] ?? '',
             'edu_text' => $m['description'] ?? '',
+            'page'     => sputnik_plus_team_member_page_link($m),
         ];
     }, $members);
     ?>

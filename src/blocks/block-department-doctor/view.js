@@ -60,6 +60,21 @@ document.addEventListener('DOMContentLoaded', () => {
         // Тег
         toggle('deptModalTag', !!m.tag);
 
+        // Кнопка «Страница врача»
+        const pageLink = document.getElementById('deptModalPageLink');
+        if (pageLink) {
+            pageLink.href = m.page ? m.page.url : '#';
+            pageLink.textContent = m.page ? m.page.title : '';
+            if (m.page && m.page.target) {
+                pageLink.target = m.page.target;
+                pageLink.rel = 'noopener';
+            } else {
+                pageLink.removeAttribute('target');
+                pageLink.removeAttribute('rel');
+            }
+            toggle('deptModalPageLink', !!m.page);
+        }
+
         // Навигация
         prevBtn.style.visibility = index > 0 ? 'visible' : 'hidden';
         nextBtn.style.visibility = index < doctors.length - 1 ? 'visible' : 'hidden';
