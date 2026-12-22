@@ -1,0 +1,228 @@
+@use '../mixins/vars' as *;
+@use '../ui/text' as *;
+@use '../ui/button' as *;
+
+// Заглушка режима обслуживания (шаблон maintenance.php)
+.maintenance {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    color: var(--color-text-primary);
+    background: var(--color-white);
+
+    &__header {
+        padding: 1.5rem 0;
+        border-bottom: 1px solid var(--color-border);
+    }
+
+    &__header-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1rem;
+    }
+
+    &__logo {
+        display: flex;
+        align-items: center;
+        gap: 1rem;
+        text-decoration: none;
+
+        img {
+            display: block;
+            width: 8.5rem;
+            height: auto;
+        }
+    }
+
+    &__logo-text {
+        font-size: 0.875rem;
+        color: var(--color-text-secondary);
+
+        @media (max-width: 800px) {
+            display: none;
+        }
+    }
+
+    &__header-phone {
+        font-size: 1rem;
+        font-weight: 600;
+        color: var(--color-text-primary);
+        text-decoration: none;
+        white-space: nowrap;
+    }
+
+    &__main {
+        flex: 1;
+        display: flex;
+        align-items: center;
+        position: relative;
+        overflow: hidden;
+        padding: 4rem 0;
+
+        // Декоративный круг фирменного оттенка
+        &::before {
+            content: "";
+            position: absolute;
+            right: -12rem;
+            top: 50%;
+            width: 42rem;
+            height: 42rem;
+            transform: translateY(-50%);
+            border-radius: 50%;
+            background: var(--color-brand-tint);
+            pointer-events: none;
+        }
+
+        > .container {
+            width: 100%;
+        }
+
+        @media (max-width: 800px) {
+            padding: 2.5rem 0;
+
+            &::before {
+                width: 24rem;
+                height: 24rem;
+                right: -10rem;
+                top: 6rem;
+                transform: none;
+            }
+        }
+    }
+
+    &__content {
+        position: relative;
+        max-width: 40rem;
+    }
+
+    &__badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.5rem 1rem;
+        margin-bottom: 1.5rem;
+        border-radius: 2rem;
+        background: var(--color-brand-tint);
+        color: var(--color-brand-blue);
+        font-size: 0.875rem;
+        font-weight: 500;
+    }
+
+    &__badge-dot {
+        width: 0.5rem;
+        height: 0.5rem;
+        border-radius: 50%;
+        background: var(--color-brand-blue);
+        animation: maintenance-pulse 1.6s ease-in-out infinite;
+    }
+
+    &__title {
+        @include h1;
+        font-weight: 500;
+        margin-bottom: 1.5rem;
+    }
+
+    &__text {
+        @include p-lg;
+        line-height: 130%;
+        color: var(--color-text-secondary);
+        margin-bottom: 2.5rem;
+
+        @media (max-width: 800px) {
+            font-size: 1rem;
+        }
+    }
+
+    &__actions {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 1rem 1.5rem;
+        margin-bottom: 3rem;
+    }
+
+    &__button {
+        @include button;
+        background: var(--color-red);
+        font-size: 1rem;
+        padding: 1rem 1.4375rem;
+    }
+
+    &__phone {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+
+        a {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--color-text-primary);
+            text-decoration: none;
+        }
+
+        span {
+            font-size: 0.875rem;
+            color: var(--color-text-tertiary);
+        }
+    }
+
+    &__clinics {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 1rem;
+
+        @media (max-width: 800px) {
+            grid-template-columns: 1fr;
+        }
+    }
+
+    &__clinic {
+        padding: 1.25rem;
+        border: 1px solid var(--color-border);
+        border-radius: 0.625rem;
+        background: var(--color-white);
+    }
+
+    &__clinic-label {
+        display: block;
+        font-size: 0.75rem;
+        color: var(--color-text-tertiary);
+        text-transform: uppercase;
+        letter-spacing: 0.04em;
+        margin-bottom: 0.5rem;
+    }
+
+    &__clinic-address {
+        @include p;
+        font-weight: 500;
+    }
+
+    &__footer {
+        background: var(--color-blue);
+        color: rgba(255, 255, 255, 0.7);
+        padding: 1.5rem 0;
+        font-size: 0.875rem;
+    }
+
+    &__footer-row {
+        display: flex;
+        justify-content: space-between;
+        flex-wrap: wrap;
+        gap: 0.5rem 1rem;
+    }
+}
+
+@keyframes maintenance-pulse {
+    0%,
+    100% {
+        opacity: 1;
+        transform: scale(1);
+    }
+
+    50% {
+        opacity: 0.35;
+        transform: scale(0.7);
+    }
+}

@@ -1281,3 +1281,79 @@ function sputnik_crm_booking_loader() {
 	<?php
 }
 add_action( 'wp_footer', 'sputnik_crm_booking_loader', 99 );
+
+/**
+ * Режим обслуживания.
+ *
+ * Включается галочкой в «Настройки → Общие». Посетители получают заглушку
+ * maintenance.php с кодом 503 (поисковики считают сайт временно недоступным
+ * и не выкидывают страницы из выдачи), а пользователи с правом edit_posts
+ * видят сайт как обычно. Админка, вход, REST и AJAX не затрагиваются —
+ * template_redirect срабатывает только на фронтенде.
+ */
+function sputnik_maintenance_enabled() {
+	return (bool) get_option( 'sputnik_maintenance_mode', false );
+}
+
+/**
+ * Регистрирует галочку в «Настройки → Общие».
+ */
+function sputnik_maintenance_register_setting() {
+	register_setting( 'general', 'sputnik_maintenance_mode', [
+		'type'              => 'boolean',
+		'sanitize_callback' => 'rest_sanitize_boolean',
+		'default'           => false,
+	] );
+
+	add_settings_field(
+		'sputnik_maintenance_mode',
+		'Режим обслуживания',
+		function() {
+			?>
+			<label>
+				<input type="checkbox" name="sputnik_maintenance_mode" value="1" <?php checked( sputnik_maintenance_enabled() ); ?>>
+				Показывать посетителям заглушку «Сайт восстанавливается и скоро вернётся»
+			</label>
+			<p class="description">Авторизованные редакторы и администраторы продолжают видеть сайт.</p>
+			<?php
+		},
+		'general'
+	);
+}
+add_action( 'admin_init', 'sputnik_maintenance_register_setting' );
+
+/**
+ * Отдаёт заглушку посетителям, пока режим включён.
+ */
+function sputnik_maintenance_redirect() {
+	if ( ! sputnik_maintenance_enabled() || current_user_can( 'edit_posts' ) ) {
+		return;
+	}
+
+	status_header( 503 );
+	header( 'Retry-After: 3600' );
+	nocache_headers();
+
+	require get_template_directory() . '/maintenance.php';
+	exit;
+}
+add_action( 'template_redirect', 'sputnik_maintenance_redirect', 0 );
+
+/**
+ * Напоминает в админ-баре, что посетители видят заглушку.
+ *
+ * @param WP_Admin_Bar $admin_bar Админ-бар.
+ */
+function sputnik_maintenance_admin_bar( $admin_bar ) {
+	if ( ! sputnik_maintenance_enabled() || ! current_user_can( 'manage_options' ) ) {
+		return;
+	}
+
+	$admin_bar->add_node( [
+		'id'    => 'sputnik-maintenance',
+		'title' => '<span style="color:#FF6060;">● Режим обслуживания</span>',
+		'href'  => admin_url( 'options-general.php' ),
+		'meta'  => [ 'title' => 'Посетители видят заглушку. Выключить: Настройки → Общие' ],
+	] );
+}
+add_action( 'admin_bar_menu', 'sputnik_maintenance_admin_bar', 100 );
