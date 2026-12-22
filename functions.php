@@ -630,9 +630,18 @@ add_filter( 'wpcf7_autop_or_not', function ( $autop ) {
  * Если такой страницы нет, возвращает главную.
  */
 function sputnik_plus_get_blog_url() {
-	$cached = wp_cache_get( 'sputnik_blog_url' );
+	$page_id = sputnik_plus_get_blog_page_id();
+
+	return $page_id ? get_permalink( $page_id ) : home_url( '/' );
+}
+
+/**
+ * ID страницы блога «Владельцам» (шаблон home.php), 0 — если её нет.
+ */
+function sputnik_plus_get_blog_page_id() {
+	$cached = wp_cache_get( 'sputnik_blog_page_id' );
 	if ( false !== $cached ) {
-		return $cached;
+		return (int) $cached;
 	}
 
 	$pages = get_pages( [
@@ -642,10 +651,180 @@ function sputnik_plus_get_blog_url() {
 		'post_status' => 'publish',
 	] );
 
-	$url = ! empty( $pages ) ? get_permalink( $pages[0]->ID ) : home_url( '/' );
-	wp_cache_set( 'sputnik_blog_url', $url );
+	$page_id = ! empty( $pages ) ? (int) $pages[0]->ID : 0;
+	wp_cache_set( 'sputnik_blog_page_id', $page_id );
 
-	return $url;
+	return $page_id;
+}
+
+/**
+ * Путь страницы блога без слешей (например, «vladelcam»), '' — если её нет.
+ */
+function sputnik_plus_get_blog_base() {
+	$page_id = sputnik_plus_get_blog_page_id();
+
+	return $page_id ? get_page_uri( $page_id ) : '';
+}
+
+/**
+ * Разделы блога (рубрики) живут внутри страницы блога: /vladelcam/<рубрика>/
+ * вместо стандартного /category/<рубрика>/. Правила добавляются сверху, поэтому
+ * пагинация самой страницы блога (/vladelcam/page/2/) описана явно — иначе
+ * её перехватит правило рубрики.
+ */
+function sputnik_plus_blog_rewrite_rules() {
+	$base = sputnik_plus_get_blog_base();
+	if ( '' === $base ) {
+		return;
+	}
+
+	$re = preg_quote( $base, '#' );
+
+	add_rewrite_rule( "^{$re}/page/?([0-9]{1,})/?$", 'index.php?pagename=' . $base . '&paged=$matches[1]', 'top' );
+	add_rewrite_rule( "^{$re}/([^/]+)/page/?([0-9]{1,})/?$", 'index.php?category_name=$matches[1]&paged=$matches[2]', 'top' );
+	add_rewrite_rule( "^{$re}/([^/]+)/?$", 'index.php?category_name=$matches[1]', 'top' );
+
+	// Сбрасываем правила один раз — при первом запуске или смене адреса блога.
+	if ( get_option( 'sputnik_blog_rewrite_base' ) !== $base ) {
+		update_option( 'sputnik_blog_rewrite_base', $base );
+		flush_rewrite_rules( false );
+	}
+}
+add_action( 'init', 'sputnik_plus_blog_rewrite_rules' );
+
+/**
+ * Ссылки на рубрики (меню, хлебные крошки, canonical и sitemap Yoast) — /vladelcam/<рубрика>/.
+ */
+add_filter( 'term_link', function ( $url, $term, $taxonomy ) {
+	if ( 'category' !== $taxonomy ) {
+		return $url;
+	}
+
+	$base = sputnik_plus_get_blog_base();
+
+	return '' !== $base ? home_url( user_trailingslashit( $base . '/' . $term->slug, 'category' ) ) : $url;
+}, 10, 3 );
+
+/**
+ * В разделах блога столько же записей на страницу, сколько на главной странице блога.
+ */
+add_action( 'pre_get_posts', function ( $query ) {
+	if ( ! is_admin() && $query->is_main_query() && $query->is_category() ) {
+		$query->set( 'posts_per_page', 6 );
+	}
+} );
+
+/**
+ * Рубрика по слагу с учётом старых слагов с префиксом «vladelcam-».
+ *
+ * @param string $slug Слаг из адреса.
+ * @return WP_Term|null
+ */
+function sputnik_plus_find_blog_section( $slug ) {
+	$slug = sanitize_title( $slug );
+	if ( '' === $slug ) {
+		return null;
+	}
+
+	$term = get_category_by_slug( $slug );
+	if ( ! $term ) {
+		$base = sputnik_plus_get_blog_base();
+		$term = $base ? get_category_by_slug( preg_replace( '/^' . preg_quote( $base, '/' ) . '-/', '', $slug ) ) : false;
+	}
+
+	return $term ?: null;
+}
+
+/**
+ * 301-редиректы со старых адресов разделов блога:
+ * /category/<рубрика>/, /vladelcam/?section=<рубрика> и старые слаги рубрик.
+ */
+add_action( 'template_redirect', function () {
+	$base = sputnik_plus_get_blog_base();
+	if ( '' === $base ) {
+		return;
+	}
+
+	$paged  = max( 1, (int) get_query_var( 'paged' ) );
+	$target = '';
+
+	if ( isset( $_GET['section'] ) && is_page( sputnik_plus_get_blog_page_id() ) ) {
+		$term   = sputnik_plus_find_blog_section( wp_unslash( $_GET['section'] ) );
+		$target = $term ? get_term_link( $term ) : sputnik_plus_get_blog_url();
+	} elseif ( is_category() ) {
+		$path = trim( (string) wp_parse_url( $_SERVER['REQUEST_URI'], PHP_URL_PATH ), '/' );
+		if ( 0 !== strpos( $path, $base . '/' ) ) {
+			$target = get_term_link( get_queried_object() );
+		}
+	} elseif ( is_404() && get_query_var( 'category_name' ) ) {
+		$term   = sputnik_plus_find_blog_section( get_query_var( 'category_name' ) );
+		$target = $term ? get_term_link( $term ) : '';
+	}
+
+	if ( ! $target || is_wp_error( $target ) ) {
+		return;
+	}
+
+	if ( $paged > 1 ) {
+		$target = user_trailingslashit( trailingslashit( $target ) . 'page/' . $paged, 'paged' );
+	}
+
+	wp_safe_redirect( $target, 301 );
+	exit;
+}, 5 );
+
+/**
+ * Страница блога собирает записи своим запросом, поэтому Yoast не знает о пагинации:
+ * canonical всех страниц указывал на первую, а title совпадал.
+ */
+add_filter( 'wpseo_canonical', function ( $canonical ) {
+	$paged = (int) get_query_var( 'paged' );
+	if ( $paged > 1 && is_page( sputnik_plus_get_blog_page_id() ) ) {
+		return user_trailingslashit( trailingslashit( sputnik_plus_get_blog_url() ) . 'page/' . $paged, 'paged' );
+	}
+
+	// У рубрик в Yoast вручную прописан canonical на сам раздел (без слеша) — он
+	// перекрывает пагинацию. Если ручной canonical ведёт на этот же раздел,
+	// ставим точный адрес текущей страницы; другой адрес не трогаем.
+	if ( is_category() ) {
+		$term_link = get_term_link( get_queried_object() );
+		if ( ! is_wp_error( $term_link ) && ( ! $canonical || untrailingslashit( $canonical ) === untrailingslashit( $term_link ) ) ) {
+			return $paged > 1
+				? user_trailingslashit( trailingslashit( $term_link ) . 'page/' . $paged, 'paged' )
+				: $term_link;
+		}
+	}
+
+	return $canonical;
+} );
+
+add_filter( 'wpseo_title', function ( $title ) {
+	$paged = (int) get_query_var( 'paged' );
+	$is_blog = is_page( sputnik_plus_get_blog_page_id() ) || is_category();
+
+	// Ручные title рубрик в Yoast без %%page%% — добавляем номер сами.
+	if ( $paged > 1 && $is_blog && false === mb_stripos( $title, 'страница' ) ) {
+		return sprintf( '%s — страница %d', $title, $paged );
+	}
+
+	return $title;
+} );
+
+/**
+ * Пункт хлебных крошек с разделом статьи (основная рубрика Yoast либо первая).
+ *
+ * @return array Пустой массив или [ [url, title] ] — для распаковки в список крошек.
+ */
+function sputnik_plus_post_section_crumb() {
+	$term_id = (int) get_post_meta( get_the_ID(), '_yoast_wpseo_primary_category', true );
+	$term    = $term_id ? get_term( $term_id, 'category' ) : null;
+
+	if ( ! $term || is_wp_error( $term ) ) {
+		$terms = get_the_category();
+		$term  = $terms ? $terms[0] : null;
+	}
+
+	return $term ? [ [ 'url' => get_term_link( $term ), 'title' => $term->name ] ] : [];
 }
 
 /**

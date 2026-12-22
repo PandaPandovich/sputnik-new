@@ -17,6 +17,7 @@ while ( have_posts() ) : the_post();
 			<?php sputnik_plus_breadcrumbs( [
 				[ 'url' => home_url( '/' ), 'title' => 'Главная' ],
 				[ 'url' => sputnik_plus_get_blog_url(), 'title' => 'Блог' ],
+				...sputnik_plus_post_section_crumb(),
 				[ 'title' => get_the_title() ],
 			] ); ?>
 			<h1 class="single-post__title"><?php the_title(); ?></h1>
